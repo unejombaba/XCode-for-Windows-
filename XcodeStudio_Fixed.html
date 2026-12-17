@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Noar Mulaj. All rights reserved. -->
+
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xcode Studio for Windows</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a84ff'/><path d='M11 8l14 8-14 8z' fill='white'/></svg>">
+<style>
+:root{color-scheme:dark;--line:#111;--pane:#29292e;--bar:#37373c}
+*{box-sizing:border-box;margin:0}
+body{height:100vh;background:#1f1f24;color:#dfdfe0;font:12px -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:46px minmax(0,1fr) auto 22px;overflow:hidden}
+button,select,input{font:inherit;color:inherit;background:#47474d;border:1px solid var(--line);border-radius:6px;padding:4px 9px;cursor:pointer}
+button.danger{background:#6e1d22;border-color:#9e2a32;color:#ffd9dc}
+button.danger:hover{background:#872329}
+header,footer,.bar{background:var(--bar);display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line)}
+#status{flex:1;min-width:0;text-align:center;background:#232327;border-radius:6px;padding:5px;white-space:nowrap;overflow:hidden}
+main{display:grid;grid-template-columns:190px minmax(260px,1fr) minmax(250px,34%);grid-template-rows:minmax(0,1fr)}
+main>*{min-width:0;min-height:0;border-right:1px solid var(--line)}
+nav{background:var(--pane);padding:6px;overflow:auto}
+nav>button{width:100%;margin-top:8px}
+.f{display:flex;gap:6px;padding:4px 6px;border-radius:5px;cursor:pointer}
+.f span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.f b{visibility:hidden;font-weight:400}.f:hover b,.f.on b{visibility:visible}.f.on{background:#0a58ca}
+#center{display:grid;grid-template-rows:30px minmax(0,1fr)}
+#tabs{display:flex;background:var(--pane);overflow:auto hidden;border-bottom:1px solid var(--line)}
+.t{padding:7px 12px;border-right:1px solid var(--line);cursor:pointer;white-space:nowrap;color:#8e8e93}
+.t.on{background:#1f1f24;color:#fff}
+#ed{display:flex;min-height:0}
+#gut,#hl,#src{font:13px/20px "SF Mono",Consolas,monospace;white-space:pre;padding:8px 6px 30px;tab-size:4}
+#gut{width:46px;flex:none;text-align:right;color:#6c6c72;overflow:hidden}
+#gut .err{background:#a12b2b;color:#fff}
+#wrap{position:relative;flex:1;min-width:0}
+#hl,#src{position:absolute;inset:0;width:100%;height:100%;overflow:auto}
+#hl{overflow:hidden;pointer-events:none}
+#src{background:none;color:transparent;caret-color:#fff;border:0;border-radius:0;resize:none;outline:0;cursor:text}
+.c{color:#7f8c98}.s{color:#fc6a5d}.k{color:#fc5fa3}.n{color:#d0bf69}.y{color:#d0a8ff}.m{color:#67b7a4}
+#sim{position:relative;overflow:hidden;background:#2d2d32}
+#phone{position:absolute;left:50%;top:50%;background:#000;border:3px solid #66666c;border-radius:64px;padding:12px}
+#screen{--accent:#0a84ff;position:relative;width:100%;height:100%;border-radius:50px;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#000;font-size:17px}
+#screen.dark{background:#000;color:#fff}
+#sb{height:52px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-weight:600;font-size:15px}
+.bat{display:inline-block;width:26px;height:12px;border:1px solid;border-radius:3px;padding:1px}
+.bat:before{content:"";display:block;width:80%;height:100%;background:currentColor}
+#island{position:absolute;top:11px;left:50%;margin-left:-62px;width:124px;height:35px;border-radius:20px;background:#000}
+#hb{flex:none;align-self:center;width:140px;height:5px;margin:8px;padding:0;background:currentColor;border:0}
+.se#phone{padding:70px 14px;border-radius:52px}.se #screen{border-radius:0}.se #island,.pad #island{display:none}
+.se #sb{height:24px;padding:0 10px;font-size:12px}
+.se #hb{position:absolute;bottom:-64px;width:54px;height:54px;border-radius:50%;background:#000;border:3px solid #555}
+.se#phone #screen{overflow:visible}
+.pad#phone{border-radius:40px;padding:22px}.pad #screen{border-radius:18px}
+#app{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center}
+.VStack,.List,.ScrollView{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.HStack{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%}
+.ZStack{display:grid}.ZStack>*{grid-area:1/1;place-self:center}
+.VStack:has(>.Spacer),.HStack:has(>.Spacer),.VStack:has(>.HStack,>.Slider,>hr),.List{align-self:stretch}
+.Spacer{flex:1}.Divider{align-self:stretch;border:0;border-top:1px solid #8886}
+.Image{color:var(--accent)}
+.Button{background:none;border:0;color:var(--accent);font-size:inherit}
+.Button.bordered,.Button.borderedProminent{background:#8883;padding:9px 18px;border-radius:10px}
+.Button.borderedProminent{background:var(--accent);color:#fff}
+.Toggle{display:flex;align-self:stretch;justify-content:space-between;align-items:center}
+.Toggle input{appearance:none;width:51px;height:31px;border-radius:20px;background:#8886;padding:2px;border:0}
+.Toggle input:before{content:"";display:block;width:27px;height:27px;border-radius:50%;background:#fff;transition:margin .15s}
+.Toggle input:checked{background:#34c759}.Toggle input:checked:before{margin-left:20px}
+.Slider{align-self:stretch;accent-color:var(--accent)}
+.TextField{flex:1;min-width:0;background:#8882;border:0;padding:9px;cursor:text}
+.f.sub{padding-left:24px}
+.notch #island{top:0;width:160px;height:30px;margin-left:-80px;border-radius:0 0 20px 20px}
+#screen.home{background:linear-gradient(160deg,#262154,#104b66 55%,#0a2e27);color:#fff}
+.hs{flex:1;align-self:stretch;display:flex;flex-direction:column;gap:16px;padding:6px 18px;overflow:auto}
+.sys-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0005;border:1px solid #fff2;border-radius:14px;padding:7px 12px;font-size:11px}
+.sys-pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;background:#34c75933;color:#8ef5a8;font-weight:600}
+.sys-pill.paused{background:#ff950033;color:#ffd080}
+.widget{background:#0004;border-radius:22px;padding:12px 18px;align-self:flex-start}.widget b{display:block;font-size:40px}
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:max-content;gap:18px 8px}
+.pad .grid{grid-template-columns:repeat(6,1fr)}
+.tile{background:none;border:0;padding:0;font-size:12px;overflow:hidden}
+.tile i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 5px;border-radius:14px;font:30px/1 sans-serif;background:linear-gradient(#fff,#d5d8e0);color:#222}
+.dock{display:flex;justify-content:center;gap:24px;background:#fff3;border-radius:30px;padding:10px}
+#console .bar{height:28px}#console{border-top:1px solid var(--line)}
+#out{height:120px;overflow:auto;padding:6px 10px;font:12px/18px Consolas,monospace;white-space:pre-wrap}
+#out .e{color:#ff6b64}#out .d{color:#8e8e93}#out .ok{color:#32d74b}
+#console.min #out{display:none}
+dialog{margin:auto;background:var(--pane);color:inherit;border:1px solid #555;border-radius:10px;padding:16px;width:300px}
+dialog input{display:block;width:100%;margin:10px 0}dialog button{margin:8px 6px 0 0}
+[hidden]{display:none!important}
+
+/* === Pristine Studio Polish === */
+:root{
+  --bg-deep:#0d0d11;
+  --pane:#15151b;
+  --bar:#1b1b22;
+  --elev:#23232c;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#f2f2f7;
+  --muted:#8e8e98;
+  --accent:#0a84ff;
+  --accent-glow:rgba(10,132,255,0.38);
+}
+body{
+  background:radial-gradient(circle at 20% 0%,#1a1c29 0%,var(--bg-deep) 55%);
+  color:var(--text);
+  font:12px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  letter-spacing:-0.01em;
+}
+header,footer,.bar{
+  background:rgba(24,24,31,0.86);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-color:var(--line);
+}
+header{padding:0 12px;gap:8px;box-shadow:0 1px 0 rgba(255,255,255,0.04)}
+button,select,input{
+  background:rgba(255,255,255,0.06);
+  border:1px solid var(--line-strong);
+  border-radius:8px;
+  padding:5px 11px;
+  color:var(--text);
+  transition:background .15s ease,border-color .15s ease,transform .1s ease,box-shadow .15s ease;
+}
+button:hover,select:hover{background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.22)}
+button:active{transform:translateY(1px)}
+#run{
+  background:linear-gradient(180deg,#2997ff,#0a84ff);
+  border-color:rgba(255,255,255,0.25);
+  color:#fff;font-weight:600;
+  box-shadow:0 2px 12px var(--accent-glow);
+}
+#run:hover{background:linear-gradient(180deg,#40a3ff,#148dff)}
+button.danger{
+  background:linear-gradient(180deg,rgba(255,69,58,0.28),rgba(215,0,21,0.24));
+  border-color:rgba(255,69,58,0.5);
+  color:#ffd6d3;font-weight:600;
+}
+button.danger:hover{background:linear-gradient(180deg,rgba(255,69,58,0.42),rgba(215,0,21,0.34))}
+#export{
+  background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.06));
+  font-weight:500;
+}
+#status{
+  background:rgba(0,0,0,0.38);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:5px 12px;
+  color:#d7d7e0;
+  font-weight:500;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,0.35);
+}
+main>*{border-right:1px solid var(--line)}
+nav{background:rgba(19,19,25,0.92);padding:8px}
+.f{
+  border-radius:7px;padding:6px 8px;color:#c7c7d1;
+  transition:background .12s ease,color .12s ease;
+}
+.f:hover{background:rgba(255,255,255,0.06);color:#fff}
+.f.on{background:linear-gradient(90deg,rgba(10,132,255,0.34),rgba(10,132,255,0.18));color:#fff;box-shadow:inset 0 0 0 1px rgba(10,132,255,0.4)}
+nav>button{margin-top:8px;font-weight:500;border-radius:8px}
+#center{background:#111116}
+#tabs{background:rgba(18,18,24,0.95);border-bottom:1px solid var(--line);gap:2px;padding:4px 6px 0}
+.t{border-radius:8px 8px 0 0;border:1px solid transparent;border-bottom:0;color:var(--muted);padding:6px 12px;transition:all .15s ease}
+.t:hover{color:#e5e5ea;background:rgba(255,255,255,0.04)}
+.t.on{background:#111116;color:#fff;border-color:var(--line);box-shadow:0 -1px 0 rgba(10,132,255,0.7) inset}
+#gut{background:#0e0e13;color:#555562;border-right:1px solid var(--line);padding-right:10px}
+#gut .err{background:rgba(255,69,58,0.25);color:#ff8a80;border-radius:3px}
+#sim{
+  background:
+    radial-gradient(650px 420px at 50% 42%,rgba(10,132,255,0.16),transparent 70%),
+    radial-gradient(500px 380px at 80% 80%,rgba(94,92,230,0.14),transparent 70%),
+    linear-gradient(160deg,#121218 0%,#0b0b10 100%);
+}
+#phone{
+  background:linear-gradient(145deg,#2c2c32 0%,#141418 50%,#26262c 100%);
+  border:2px solid rgba(255,255,255,0.24);
+  box-shadow:
+    0 36px 80px rgba(0,0,0,0.72),
+    0 12px 24px rgba(0,0,0,0.45),
+    0 0 0 1px rgba(0,0,0,0.9),
+    inset 0 1px 1px rgba(255,255,255,0.28),
+    inset 0 -1px 2px rgba(255,255,255,0.08);
+  transition:width .25s ease,height .25s ease,border-radius .25s ease;
+}
+#screen{
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,0.25);
+}
+#screen.home{
+  background:
+    radial-gradient(circle at 22% 18%,#6a4cff 0%,transparent 52%),
+    radial-gradient(circle at 82% 28%,#00a8e8 0%,transparent 48%),
+    radial-gradient(circle at 50% 90%,#0f766e 0%,transparent 58%),
+    linear-gradient(165deg,#18133a 0%,#0c2340 55%,#061a1c 100%);
+}
+#island{
+  box-shadow:0 2px 10px rgba(0,0,0,0.5),inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+#hb{opacity:.85;border-radius:999px;transition:opacity .15s ease,transform .15s ease}
+#hb:hover{opacity:1;transform:scaleX(1.06)}
+.sys-strip{
+  background:rgba(0,0,0,0.34);
+  backdrop-filter:blur(16px) saturate(180%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);
+  border:1px solid rgba(255,255,255,0.16);
+  box-shadow:0 6px 20px rgba(0,0,0,0.22);
+}
+.widget{
+  background:rgba(0,0,0,0.3);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  border:1px solid rgba(255,255,255,0.18);
+  box-shadow:0 12px 30px rgba(0,0,0,0.28);
+}
+.tile{transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.tile:hover{transform:translateY(-2px) scale(1.04)}
+.tile i{
+  background:linear-gradient(180deg,rgba(255,255,255,0.98),rgba(218,224,236,0.92));
+  box-shadow:0 8px 18px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.9);
+  border-radius:15px;
+}
+.dock{
+  background:rgba(255,255,255,0.16);
+  backdrop-filter:blur(26px) saturate(180%);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid rgba(255,255,255,0.22);
+  box-shadow:0 12px 32px rgba(0,0,0,0.32);
+}
+#console{background:#0e0e13;border-top:1px solid var(--line)}
+#console .bar{border-bottom:1px solid var(--line)}
+#out{color:#d0d0db;font-family:"SF Mono","Cascadia Code",Consolas,monospace}
+dialog{
+  background:rgba(26,26,34,0.94);
+  backdrop-filter:blur(24px);
+  border:1px solid var(--line-strong);
+  border-radius:14px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.65);
+}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.16);border-radius:999px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.28)}
+
+</style></head><body>
+<header>
+<button id="run" title="Run (Ctrl+R)">▶</button>
+<button id="stop" title="Stop App & Preview (Ctrl+.)">■</button>
+<button id="stopall" class="danger" title="Stop Everything: halt builds, timers, background system & simulation">⏹ Stop All</button>
+<button id="homeb" title="Home Screen">⌂</button>
+<select id="tpl" title="Project"></select>
+<button id="reset">Reset</button><div id="status">Ready</div>
+<select id="dev" title="Device"></select>
+<button id="export">Export for Cloud Build</button>
+</header>
+<main>
+<nav><div id="files"></div><button id="new">+ New File</button><button id="newp">+ New Project</button><button id="delp">Remove Project</button></nav>
+<section id="center"><div id="tabs"></div><div id="ed"><div id="gut"></div><div id="wrap"><pre id="hl"></pre><textarea id="src" spellcheck="false" wrap="off"></textarea></div></div></section>
+<section id="sim"><div id="phone"><div id="screen"><div id="sb"><span id="clock"></span><span id="sys-badge">● iOS Sys</span><span style="display:inline-flex;align-items:center;gap:5px">▂▄▆ <i class="bat"></i></span></div><div id="island"></div><div id="app"></div><button id="hb" title="Home"></button></div></div></section>
+</main>
+<section id="console"><div class="bar"><button id="tog">Debug Console ▾</button><button id="clr">Clear</button><span id="bg-info" style="margin-left:auto;color:#8e8e93;font-size:11px">iOS Background System: Active</span></div><div id="out"></div></section>
+<footer><span id="pos">Ln 1, Col 1</span><span style="flex:1;text-align:center;color:#8e8e93">© 2026 Noar Mulaj · All Rights Reserved</span><span id="saved"></span></footer>
+<dialog id="dlg"><p id="q"></p><input id="ans"><button id="ok">OK</button><button id="no">Cancel</button></dialog>
+<script>
+const $=id=>document.getElementById(id), R=String.raw;
+const wrapView=(state,body)=>R`import SwiftUI
+
+struct ContentView: View {
+${state}
+
+    var body: some View {
+${body}
+    }
+}
+`;
+const theme=c=>`import SwiftUI\n\nlet accent = Color.${c}\n`, assets='AccentColor = #0a84ff\nAppIcon = 🚀\n';
+const make=(view,model,color,icon='🚀')=>({'ContentView.swift':view,'Models.swift':'import Foundation\n\n'+model+'\n','Theme.swift':theme(color),'Assets':assets.replace('🚀',icon)});
+
+const T={
+notes:make(wrapView(R`    @State private var noteText = ""
+    @State private var notes = starterNotes`,R`        VStack(spacing: 12) {
+            Text("Notes")
+                .font(.largeTitle)
+                .bold()
+            HStack {
+                TextField("Write a note...", text: $noteText)
+                Button("Save") {
+                    if !noteText.isEmpty {
+                        notes.append(noteText)
+                        print("Saved note: \(noteText)")
+                        noteText = ""
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            ForEach(notes, id: \.self) { item in
+                HStack {
+                    Image(systemName: "note.text")
+                    Text(item)
+                    Spacer()
+                    Button("Delete") {
+                        notes.removeAll { $0 == item }
+                    }
+                }
+            }
+            Text("\(notes.count) notes")
+                .foregroundColor(.gray)
+            Spacer()
+        }
+        .padding()`),'let starterNotes = ["Meeting at 10:00", "SwiftUI layout checklist"]','yellow','📝'),
+weather:make(wrapView(R`    @State private var temp = 18.0
+    @State private var dark = false`,R`        VStack(spacing: 16) {
+            Image(systemName: "sun.max.fill")
+                .font(.system(size: 52))
+                .foregroundColor(accent)
+            Text("Weather")
+                .font(.title)
+                .bold()
+            Text("\(temp, specifier: "%.0f")°C")
+                .font(.system(size: 64))
+                .bold()
+            Slider(value: $temp, in: -10...40, step: 1)
+            Toggle("Dark mode", isOn: $dark)
+        }
+        .padding(24)
+        .preferredColorScheme(dark ? .dark : .light)`),'let appName = "Weather"','blue','☀️'),
+reminders:make(wrapView(R`    @State private var item = ""
+    @State private var items = starterReminders`,R`        VStack(spacing: 12) {
+            Text("Reminders")
+                .font(.largeTitle)
+                .bold()
+            HStack {
+                TextField("New reminder", text: $item)
+                Button("Add") {
+                    if !item.isEmpty {
+                        items.append(item)
+                        print("Added reminder: \(item)")
+                        item = ""
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            ForEach(items, id: \.self) { r in
+                HStack {
+                    Image(systemName: "bell.fill")
+                    Text(r)
+                    Spacer()
+                    Button("Done") {
+                        items.removeAll { $0 == r }
+                    }
+                }
+            }
+            Text("\(items.count) reminders")
+                .foregroundColor(.gray)
+            Spacer()
+        }
+        .padding()`),'let starterReminders = ["Review pull request", "Charge iPhone"]','orange','⏰')};
+
+/* storage */
+let db;try{db=JSON.parse(localStorage.xsw)}catch{}
+db=db||{cur:'notes',sets:{}};
+const ALLOWED=['notes','weather','reminders'];
+db.list=(db.list||ALLOWED).filter(k=>ALLOWED.includes(k)||db.sets[k]);
+if(!db.list.length)db.list=[...ALLOWED];
+if(!db.list.includes(db.cur))db.cur=db.list[0];
+const NAMES={notes:'Notes',weather:'Weather',reminders:'Reminders'};
+const BLANK=make(wrapView('    @State private var taps = 0',R`        VStack(spacing: 16) {
+            Text("Hello, iOS!")
+                .font(.title)
+            Button("Tapped \(taps) times") { taps += 1 }
+                .buttonStyle(.borderedProminent)
+        }`),'let appName = "MyApp"','blue');
+const PV='Preview/ContentPreview.swift',PREVIEW='import SwiftUI\n\n#Preview {\n    ContentView()\n}\n';
+const fresh=k=>({v:2,name:db.sets[k]&&db.sets[k].name,files:{...(T[k]||BLANK),[PV]:PREVIEW},open:['ContentView.swift'],sel:'ContentView.swift'});
+const P=()=>{const p=db.sets[db.cur]||(db.sets[db.cur]=fresh(db.cur));if(!p.v){p.v=2;p.files[PV]=p.files[PV]||PREVIEW}return p};
+const title=k=>(db.sets[k]&&db.sets[k].name)||NAMES[k]||'Project';
+const menu=()=>{$('tpl').replaceChildren(...db.list.map(k=>new Option(title(k),k)));$('tpl').value=db.cur};
+const load=k=>{db.cur=k;menu();ui();build()};
+const save=()=>{try{localStorage.xsw=JSON.stringify(db);$('saved').textContent='Saved locally'}catch{$('saved').textContent='Storage blocked: changes last until you close this tab'}};
+const log=(m,c='')=>{const d=document.createElement('div');d.className=c;d.textContent=m;$('out').append(d);while($('out').children.length>300)$('out').firstChild.remove();$('out').scrollTop=1e9};
+const status=m=>$('status').textContent=m;
+
+/* iOS Background System */
+const iosBackground={
+  tickCount:0,
+  paused:false,
+  daemons:['com.apple.springboard.services','com.apple.locationd','com.apple.apsd','com.apple.cfnetwork.daemon'],
+  interval:null,
+  start(){
+    if(this.interval)clearInterval(this.interval);
+    this.paused=false;
+    this.updateUI();
+    this.interval=setInterval(()=>{
+      if(this.paused)return;
+      this.tickCount++;
+      this.updateUI();
+    },5000);
+  },
+  stop(){
+    this.paused=true;
+    if(this.interval){clearInterval(this.interval);this.interval=null;}
+    this.updateUI();
+  },
+  updateUI(){
+    const el=$('bg-info'), badge=$('sys-badge');
+    if(el)el.textContent=this.paused
+      ?`iOS Background System: Stopped (${this.tickCount} cycles)`
+      :`iOS Background System: Active (${this.daemons.length} daemons · cycle #${this.tickCount})`;
+    if(badge){
+      badge.textContent=this.paused?'⏸ Sys Halted':'● iOS Sys';
+      badge.className=this.paused?'sys-pill paused':'sys-pill';
+    }
+  }
+};
+
+/* Swift expression -> JS */
+const INTERP=/\\\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g;
+const quote=t=>JSON.stringify(t.replace(/\\n/g,'\n').replace(/\\"/g,'"'));
+function str(b){const o=[];let last=0;b.replace(INTERP,(m,e,i)=>{o.push(quote(b.slice(last,i)));const f=e.match(/^(.*),\s*specifier:\s*"%\.(\d)f"$/);o.push(f?`(+(${js(f[1])})).toFixed(${f[2]})`:`(${js(e)})`);last=i+m.length});o.push(quote(b.slice(last)));return '('+o.join('+')+')'}
+function js(c){const S=[];
+c=c.replace(/"((?:\\\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)|\\.|[^"\\\n])*)"/g,(m,b)=>`\x01${S.push(str(b))-1}\x01`)
+.replace(/\/\/.*$/gm,'').replace(/\b(?:let|var)\s+(\w+)(?:\s*:\s*\w+)?\s*=/g,'let $1=')
+.replace(/\bif\s+([^{]+?)\s*\{/g,'if($1){')
+.replace(/(\w+)\.removeAll\s*\{\s*\$0\s*==\s*(\w+)\s*\}/g,'$1.splice($1.indexOf($2),1)')
+.replace(/\.removeAll\(\)/g,'.splice(0)').replace(/\.remove\(at:\s*([^)]+)\)/g,'.splice($1,1)')
+.replace(/\.append\(/g,'.push(').replace(/([\w.]+)\.toggle\(\)/g,'$1=!$1')
+.replace(/([\w.]+)\.isEmpty\b/g,'($1.length===0)').replace(/\.count\b/g,'.length')
+.replace(/(\w+)\.indices\b/g,'[...$1.keys()]').replace(/\bColor\.(\w+)/g,'"$1"')
+.replace(/(^|[(,?:=\[]\s*)\.([a-z]\w*)/g,'$1"$2"')
+.replace(/\bInt\(/g,'Math.trunc(').replace(/\bDouble\(/g,'Number(');
+return c.replace(/\x01(\d+)\x01/g,(m,i)=>S[i])}
+
+let state={},inits={},tree=[],running=true,allStopped=false,timer,errLine=0,errFile='',file='';
+const run=(code,l={},ret)=>Function('__s','__l','print',`with(__s){with(__l){${ret?'return('+js(code)+')':js(code)}}}`)(state,l,(...a)=>log(a.join(' ')));
+
+/* parser */
+const VIEWS='VStack HStack ZStack ScrollView List Text Button Image Toggle Slider TextField Spacer Divider ForEach'.split(' ');
+function check(s){const st=[];let ln=1,q=0;const bad=(msg,l=ln)=>{throw{ln:l,msg}};
+for(let i=0;i<s.length;i++){const c=s[i];
+if(c=='\n'){if(q)bad('unterminated string literal');ln++}
+else if(q){if(c=='\\')i++;else if(c=='"')q=0}
+else if(c=='"')q=1;
+else if(c=='/'&&s[i+1]=='/'){while(s[i+1]&&s[i+1]!='\n')i++}
+else if('([{'.includes(c))st.push([c,ln]);
+else if(')]}'.includes(c)){const o=st.pop();if(!o||'([{'.indexOf(o[0])!=')]}'.indexOf(c))bad(`unexpected '${c}'`)}}
+if(q)bad('unterminated string literal');
+if(st.length){const[c,l]=st.pop();bad(`'${c}' is never closed`,l)}}
+function parse(src,i){
+const line=()=>src.slice(0,i).split('\n').length;
+const ws=()=>{i+=/^(?:\s|\/\/.*|\/\*[\s\S]*?\*\/)*/.exec(src.slice(i))[0].length};
+const grab=()=>{const o=src[i],c=o=='('?')':'}',a=i+1;let d=0,q=0;
+for(;i<src.length;i++){const x=src[i];
+if(q){if(x=='\\')i++;else if(x=='"')q=0}else if(x=='"')q=1;
+else if(x=='/'&&src[i+1]=='/'){while(i<src.length&&src[i+1]!='\n')i++}
+else if(x==o)d++;else if(x==c&&!--d)return src.slice(a,i++)}
+return src.slice(a)};
+const block=()=>{const o=[];for(;;){ws();if(i>=src.length||src[i]=='}')return o;o.push(node())}};
+const open=()=>{i++;const p=/^\s*(\w+)\s+in\b/.exec(src.slice(i));if(p)i+=p[0].length;const kids=block();i++;return{kids,v:p&&p[1]}};
+const node=()=>{const ln=line(),m=/^\w+/.exec(src.slice(i));
+if(!m)throw{ln,msg:`unexpected '${src[i]}'`};
+const t=m[0],n={t,ln,a:'',mods:[],kids:[]};i+=t.length;
+if(t=='if'){const j=src.indexOf('{',i);n.a=src.slice(i,j);i=j;n.kids=open().kids;ws();
+if(/^else\b/.test(src.slice(i))){i+=4;ws();n.other=src[i]=='{'?open().kids:[node()]}return n}
+if(!VIEWS.includes(t))throw{ln,msg:`cannot find '${t}' in scope (not supported by the preview)`};
+ws();if(src[i]=='('){n.a=grab();ws()}
+if(src[i]=='{'){if(t=='Button')n.act=grab();else Object.assign(n,open())}
+for(;;){ws();const d=/^\.(\w+)/.exec(src.slice(i));if(!d)return n;i+=d[0].length;const mod=[d[1],''];if(src[i]=='(')mod[1]=grab();n.mods.push(mod)}};
+return block()}
+function args(s){const o={_:[]};let d=0,q=0,cur='';
+const push=()=>{const m=/^\s*(\w+)\s*:\s*([\s\S]*)$/.exec(cur);if(m)o[m[1]]=m[2].trim();else if(cur.trim())o._.push(cur.trim());cur=''};
+for(const x of s){if(x=='"')q^=1;if(!q){if('([{'.includes(x))d++;if(')]}'.includes(x))d--;if(x==','&&!d){push();continue}}cur+=x}
+push();return o}
+
+/* renderer */
+const FONT={largeTitle:34,title:28,title2:22,headline:17,body:17,caption:12};
+const COL={red:'#ff3b30',orange:'#ff9500',yellow:'#ffcc00',green:'#34c759',blue:'#007aff',purple:'#af52de',pink:'#ff2d55',gray:'#8e8e93',primary:'inherit',secondary:'#8e8e93',accentColor:'var(--accent)'};
+const ICONS={'bolt.fill':'⚡','star.fill':'★','heart.fill':'♥','circle':'○','checkmark.circle.fill':'✅','trash':'🗑','plus':'＋','minus':'－','sun.max.fill':'☀️','moon.fill':'🌙','person.fill':'👤','note.text':'📝','bell.fill':'🔔'};
+function draw(n,parent,l){try{
+const a=args(n.a),ev=e=>run(e,l,1),col=e=>{const c=ev(e);return COL[c]||c};
+if(n.t=='if')return void(ev(n.a)?n.kids:n.other||[]).forEach(k=>draw(k,parent,l));
+if(n.t=='ForEach'){const r=/^(.+?)\.\.<(.+)$/.exec(a._[0]);const seq=r?Array.from({length:ev(r[2])-ev(r[1])},(_,k)=>k+ev(r[1])):ev(a._[0]);
+return void seq.forEach(v=>n.kids.forEach(k=>draw(k,parent,{...l,[n.v||'$0']:v})))}
+const el=document.createElement({Button:'button',Toggle:'label',Slider:'input',TextField:'input',Divider:'hr'}[n.t]||'div'),st=el.style;
+el.className=n.t;const key=b=>(b||'').replace('$','');
+if(n.t=='Text')el.textContent=ev(a._[0]);
+if(n.t=='Image')el.textContent=ICONS[ev(a.systemName)]||'●';
+if(n.t=='Button'){el.textContent=ev(a._[0]);el.onclick=()=>act(()=>run(n.act||'',l))}
+if(n.t=='Toggle'){const k=key(a.isOn),c=document.createElement('input');c.type='checkbox';c.checked=ev(k);c.onchange=e=>act(()=>state[k]=e.target.checked);el.append(String(ev(a._[0])),c)}
+if(n.t=='Slider'){const k=key(a.value),[lo,hi]=(a.in||'0...1').split('...');el.type='range';el.min=ev(lo);el.max=ev(hi);el.step=a.step?ev(a.step):'any';el.value=ev(k);el.oninput=e=>act(()=>state[k]=+e.target.value)}
+if(n.t=='TextField'){const k=key(a.text);el.type='text';el.placeholder=ev(a._[0]);el.value=ev(k);el.oninput=e=>act(()=>state[k]=e.target.value)}
+if(a.spacing)st.gap=ev(a.spacing)+'px';
+for(const[m,raw]of n.mods){const x=args(raw),v=x._[0];
+if(m=='font'){const s=/size:\s*(\d+)/.exec(raw);st.fontSize=(s?+s[1]:FONT[(v||'').slice(1)]||17)+'px'}
+else if(m=='bold')st.fontWeight=700;
+else if(m=='foregroundColor'||m=='foregroundStyle')st.color=col(v);
+else if(m=='background')st.background=col(v);
+else if(m=='padding')st.padding=(+v||+x._[1]||16)+'px';
+else if(m=='cornerRadius')st.borderRadius=ev(v)+'px';
+else if(m=='opacity')st.opacity=ev(v);
+else if(m=='tint')st.setProperty('--accent',col(v));
+else if(m=='frame'){if(x.maxWidth)st.alignSelf='stretch';for(const d of['width','height'])if(x[d])st[d]=ev(x[d])+'px'}
+else if(m=='buttonStyle')el.classList.add(v.slice(1));
+else if(m=='preferredColorScheme')$('screen').dataset.next=ev(v)}
+n.kids.forEach(k=>draw(k,el,l));parent.append(el)
+}catch(e){if(!e.ln)e={ln:n.ln,msg:e.message};throw e}}
+/* patch the DOM in place so sliders and text fields keep focus */
+function morph(a,b){const o=[...a.childNodes];[...b.childNodes].forEach((y,k)=>{const x=o[k];
+if(!x)return a.append(y);
+if(x.nodeName!=y.nodeName||x.type!=y.type)return x.replaceWith(y);
+if(x.nodeType==3){if(x.data!=y.data)x.data=y.data;return}
+x.className=y.className;x.style.cssText=y.style.cssText;
+for(const p of['onclick','oninput','onchange','placeholder','min','max','step','value','checked'])if(p in y&&x[p]!==y[p])x[p]=y[p];
+morph(x,y)});
+o.slice(b.childNodes.length).forEach(x=>x.remove())}
+function render(){if(!running||allStopped)return;const s=$('screen');if(s.className.includes('home'))$('app').innerHTML='';const f=document.createElement('div');s.dataset.next='light';tree.forEach(n=>draw(n,f,{}));morph($('app'),f);s.className=s.dataset.next}
+function fail(e){errLine=e.ln||1;errFile=file;const m=`${file}:${errLine}: error: ${e.msg||e.message}`;if(m!=fail.last)log(m,'e');fail.last=m;status('⛔ 1 issue: '+m);paint()}
+function act(fn){if(allStopped)return;try{fn();render()}catch(e){file=errFile||file;fail(e)}}
+function compile(reset){const old=state,was=inits;
+try{const files=P().files,sw=Object.keys(files).filter(f=>f.endsWith('.swift'));
+for(file of sw)check(files[file]);
+state={};inits={};
+for(file of sw)for(const m of files[file].matchAll(/^let\s+(\w+)(?:\s*:[^=\n]+)?\s*=\s*(.+)$/gm))state[m[1]]=run(m[2],{},1);
+file=sw.find(f=>/var\s+body\s*:\s*some\s+View\s*\{/.test(files[f]));
+if(!file){file=P().sel;throw{msg:"no 'var body: some View' found"}}
+const src=files[file];
+for(const m of src.matchAll(/@State\s+(?:private\s+)?var\s+(\w+)(?:\s*:\s*[^=\n]+?)?\s*=\s*(.+)/g)){const j=JSON.stringify(run(m[2],{},1));inits[m[1]]=j;state[m[1]]=!reset&&was[m[1]]===j&&m[1]in old?old[m[1]]:JSON.parse(j)}
+for(const m of src.matchAll(/\bvar\s+(\w+)\s*:\s*(?!some\b)\w+\s*\{\s*(?:return\s+)?([^{}]+?)\s*\}/g))Object.defineProperty(state,m[1],{get:()=>run(m[2],{},1)});
+const b=/var\s+body\s*:\s*some\s+View\s*\{/.exec(src);tree=parse(src,b.index+b[0].length);
+const as=files.Assets||'';$('screen').style.setProperty('--accent',(/AccentColor\s*=\s*(#\w+)/.exec(as)||[])[1]||'#0a84ff');
+if(reset)$('app').innerHTML='';
+errLine=0;render();
+if(fail.last){fail.last='';status('Build Succeeded')}paint();return true}
+catch(e){state=old;inits=was;fail(e);return false}}
+
+/* build controls */
+function stop(){clearTimeout(timer);clearTimeout(deb);running=false;const now=new Date(),h=$('app');
+h.innerHTML=`<div class="hs"><div class="sys-strip"><span id="hs-bg">${iosBackground.paused?'Background Stopped':'Background Active'}</span><span>iOS 18</span></div><div class="widget"><b>${now.getDate()}</b>${now.toLocaleDateString([],{weekday:'long',month:'long'})}</div><div class="grid"></div><div class="dock"></div></div>`;
+const tile=(box,icon,name,go)=>{const b=document.createElement('button'),i=document.createElement('i');b.className='tile';i.textContent=icon;b.append(i,name);b.onclick=go;h.querySelector(box).append(b)};
+for(const k of db.list){const f=(db.sets[k]||{}).files||T[k]||BLANK;tile('.grid',(/AppIcon\s*=\s*(\S+)/.exec(f.Assets||'')||[])[1]||'📱',title(k),()=>load(k))}
+tile('.dock','➕','New',()=>$('newp').click());tile('.dock','🖥','Console',()=>$('tog').click());tile('.dock','📦','Export',()=>$('export').click());
+$('screen').className='home';status('Home Screen')}
+
+function stopEverything(){
+  clearTimeout(timer);
+  clearTimeout(deb);
+  running=false;
+  allStopped=true;
+  iosBackground.stop();
+  $('app').innerHTML='<div style="padding:24px;text-align:center;opacity:.85"><b>Everything Stopped</b><br><span style="font-size:13px">Builds, timers &amp; iOS background daemons halted. Press ▶ Run to resume.</span></div>';
+  $('screen').className='home';
+  status('Stopped Everything');
+  log('STOP ALL: Halted build timers, live render loop, and iOS background system.','e');
+}
+
+function resumeSystems(){
+  allStopped=false;
+  iosBackground.start();
+}
+
+function build(){resumeSystems();stop();const steps=['Indexing...','Compiling Swift...','Linking...'];let k=0;
+(function next(){if(allStopped)return;if(k<steps.length){status(steps[k]);log(steps[k++],'d');timer=setTimeout(next,400)}
+else{running=true;fail.last='';const ok=compile(true);if(ok){status('Build Succeeded');log('Build Succeeded','ok')}else log('Build Failed','e')}})()}
+
+/* editor */
+function paint(){const v=$('src').value;
+$('hl').innerHTML=v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/(\/\/.*)|("(?:\\.|[^"\\\n])*")|(@\w+|\b(?:import|struct|var|let|func|if|else|in|some|private|return|true|false|for)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Z]\w*)|(\.[a-z]\w*)/g,(m,c,s,k,n,y)=>`<span class="${c?'c':s?'s':k?'k':n?'n':y?'y':'m'}">${m}</span>`)+'\n ';
+$('gut').innerHTML=v.split('\n').map((_,i)=>`<div class="${i+1==errLine&&P().sel==errFile?'err':''}">${i+1}</div>`).join('');sync()}
+const sync=()=>{$('hl').scrollTop=$('gut').scrollTop=$('src').scrollTop;$('hl').scrollLeft=$('src').scrollLeft};
+const cursor=()=>{const b=$('src').value.slice(0,$('src').selectionStart).split('\n');$('pos').textContent=`Ln ${b.length}, Col ${b.pop().length+1+0}   ${P().sel}`;};
+let deb;
+$('src').oninput=()=>{P().files[P().sel]=$('src').value;paint();cursor();clearTimeout(deb);deb=setTimeout(()=>{save();if(!allStopped)compile(false)},150)};
+$('src').onscroll=sync;$('src').onkeyup=$('src').onclick=cursor;
+$('src').onkeydown=e=>{const t=e.target,s=t.selectionStart,en=t.selectionEnd,v=t.value,n=v[s],pair={'{':'}','(':')','[':']','"':'"'};
+const ins=x=>{e.preventDefault();document.execCommand('insertText',false,x)},go=(a,b=a)=>t.setSelectionRange(a,b),a=v.lastIndexOf('\n',s-1)+1;
+if(e.key=='Tab'){e.preventDefault();if(e.shiftKey){const k=/^ {0,4}/.exec(v.slice(a))[0].length;if(k){go(a,a+k);document.execCommand('delete');go(Math.max(a,s-k))}}else ins('    ')}
+else if(s==en&&n==e.key&&')]}"'.includes(e.key)){e.preventDefault();go(s+1)}
+else if(pair[e.key]){ins(e.key+v.slice(s,en)+pair[e.key]);go(s+1,en+1)}
+else if(e.key=='Backspace'&&s==en&&s&&pair[v[s-1]]==n&&n)go(s-1,s+1);
+else if(e.key=='Enter'){let pad=/^ */.exec(v.slice(a,s))[0];const brace=v[s-1]=='{';ins('\n'+pad+(brace?'    ':''));if(brace&&n=='}'){const p=t.selectionStart;ins('\n'+pad);go(p)}}};
+
+/* navigator and tabs */
+function ask(msg,val,cb){$('q').textContent=msg;$('ans').hidden=val===null;$('ans').value=val||'';$('ok').onclick=()=>{$('dlg').close();cb($('ans').value.trim())};$('dlg').showModal()}
+$('no').onclick=()=>$('dlg').close();$('ans').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('ok').click()}};
+const clean=n=>{const dir=/^preview\//i.test(n)?'Preview/':'';n=n.split('/').pop().replace(/[^\w+ .-]/g,'');return n&&dir+(n.includes('.')||n=='Assets'?n:n+'.swift')};
+const base=f=>f.split('/').pop();
+function select(f){const p=P();p.sel=f;if(!p.open.includes(f))p.open.push(f);ui()}
+function ui(){const p=P();$('files').innerHTML='';$('tabs').innerHTML='';
+const row=f=>{const d=document.createElement('div');d.className='f'+(f.includes('/')?' sub':'')+(f==p.sel?' on':'');d.innerHTML=`<i>${f=='Assets'?'🗂':'📄'}</i><span>${base(f)}</span><b title="Rename">✎</b><b title="Delete">✕</b>`;
+d.onclick=()=>select(f);const[r,x]=d.querySelectorAll('b');
+r.onclick=e=>{e.stopPropagation();ask('Rename '+f,f,v=>{v=clean(v);if(!v||v==f)return;if(v in p.files)return log(v+' already exists','e');
+p.files=Object.fromEntries(Object.entries(p.files).map(([k,c])=>[k==f?v:k,c]));p.open=p.open.map(k=>k==f?v:k);if(p.sel==f)p.sel=v;changed()})};
+x.onclick=e=>{e.stopPropagation();if(Object.keys(p.files).length<2)return log('A project needs at least one file','e');ask(`Delete ${f}?`,null,()=>{delete p.files[f];p.open=p.open.filter(k=>k!=f);if(p.sel==f)p.sel=p.open[0]||Object.keys(p.files)[0];if(!p.open.includes(p.sel))p.open.push(p.sel);changed()})};
+$('files').append(d)};
+const all=Object.keys(p.files);all.filter(f=>!f.includes('/')).forEach(row);
+const d=document.createElement('div');d.className='f';d.innerHTML=`<i>${p.closed?'▸':'▾'} 📁</i><span>Preview</span><b title="New file in Preview">＋</b>`;
+d.onclick=()=>{p.closed=!p.closed;ui()};d.querySelector('b').onclick=e=>{e.stopPropagation();p.closed=false;newFile('Preview/NewPreview.swift')};$('files').append(d);
+if(!p.closed)all.filter(f=>f.includes('/')).forEach(row);
+for(const f of p.open){const t=document.createElement('div');t.className='t'+(f==p.sel?' on':'');t.textContent=base(f)+' ';t.onclick=()=>select(f);
+const x=document.createElement('span');x.textContent='×';x.onclick=e=>{e.stopPropagation();if(p.open.length<2)return;p.open=p.open.filter(k=>k!=f);if(p.sel==f)p.sel=p.open[0];ui()};t.append(x);$('tabs').append(t)}
+$('src').value=p.files[p.sel];paint();cursor();save()}
+const changed=()=>{ui();if(!allStopped)compile(false)};
+const newFile=def=>ask('New file name',def,v=>{v=clean(v);if(!v)return;if(v in P().files)return log(v+' already exists','e');P().files[v]='import SwiftUI\n\n';select(v);if(!allStopped)compile(false)});
+$('new').onclick=()=>newFile('NewView.swift');
+$('newp').onclick=()=>ask('New project name','My App',v=>{v=v.slice(0,30);if(!v)return;const k=Object.keys(NAMES).find(k=>NAMES[k]==v&&!db.list.includes(k))||'p'+Date.now();db.sets[k]={...fresh(k),name:v};db.list.push(k);load(k)});
+$('delp').onclick=()=>{if(db.list.length<2)return log('Create another project before removing the last one','e');ask(`Remove "${title(db.cur)}" and all its code?`,null,()=>{delete db.sets[db.cur];db.list=db.list.filter(k=>k!=db.cur);load(db.list[0])})};
+
+/* simulator */
+const DEV={'iPhone SE':[375,667,'se'],'iPhone 16e':[390,844,'notch'],'iPhone 17e':[390,844,'notch'],'iPhone 16':[393,852,''],'iPhone 16 Pro':[402,874,''],'iPhone 17':[402,874,''],'iPhone Air':[420,912,''],'iPhone 17 Pro Max':[440,956,''],'iPhone 18 Pro':[402,874,''],'iPhone 18 Pro Max':[440,956,''],
+'iPad mini (A17 Pro)':[744,1133,'pad'],'iPad mini (A20 Pro)':[756,1158,'pad'],'iPad (A16)':[820,1180,'pad'],'iPad Air 11-inch':[820,1180,'pad'],'iPad Air 13-inch':[1024,1366,'pad'],'iPad Pro 11-inch':[834,1210,'pad'],'iPad Pro 13-inch':[1032,1376,'pad']};
+for(const g of['iPhone','iPad']){const o=document.createElement('optgroup');o.label=g;for(const k in DEV)if(k.startsWith(g))o.append(new Option(k));$('dev').append(o)}
+if(!DEV[db.dev])db.dev='iPhone 18 Pro';
+function fit(){const[w,h,c]=DEV[db.dev],edge=c=='pad'?50:c=='se'?34:30,W=w+edge,H=h+(c=='se'?146:edge),p=$('phone');p.className=c;p.style.width=W+'px';p.style.height=H+'px';
+p.style.transform=`translate(-50%,-50%) scale(${Math.min(($('sim').clientWidth-16)/W,($('sim').clientHeight-16)/H,1)})`}
+const clock=()=>$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
+/* export: store-only zip */
+function zip(files){const enc=new TextEncoder,parts=[],dir=[];let off=0,size=0;
+const crc=b=>{let c=-1;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xEDB88320&-(c&1))}return~c>>>0};
+const h=(w,v)=>new Uint8Array([...w].flatMap((n,i)=>Array.from({length:+n},(_,k)=>v[i]>>>8*k&255)));
+for(const[name,text]of Object.entries(files)){const n=enc.encode(name),d=enc.encode(text),c=crc(d),L=d.length;
+parts.push(h('42222244422',[0x04034b50,20,0x800,0,0,33,c,L,L,n.length,0]),n,d);
+dir.push(h('42222224442222244',[0x02014b50,20,20,0x800,0,0,33,c,L,L,n.length,0,0,0,0,0,off]),n);
+off+=30+n.length+L;size+=46+n.length}
+const N=Object.keys(files).length;return new Blob([...parts,...dir,h('42222442',[0x06054b50,0,0,N,N,size,off,0])],{type:'application/zip'})}
+const YML=`name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r App-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: App-unsigned-ipa
+          path: App-unsigned.ipa
+`,PROJ=`name: App
+options:
+  bundleIdPrefix: com.example
+targets:
+  App:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App]
+    scheme: {}
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: "1.0"
+`;
+function project(){const out={'.github/workflows/build-ipa.yml':YML,'project.yml':PROJ,
+'App/StudioApp.swift':'import SwiftUI\n\n@main\nstruct StudioApp: App {\n    var body: some Scene {\n        WindowGroup { ContentView() }\n    }\n}\n',
+'README.md':'1. Unzip and push everything (including .github) to a GitHub repository on the main branch.\n2. Open the Actions tab and run "Build IPA".\n3. Download the App-unsigned-ipa artifact.\n4. Sign it before installing (for example with Sideloadly and your Apple ID, or an Apple Developer certificate).\n'};
+for(const[f,c]of Object.entries(P().files))if(f.endsWith('.swift'))out['App/'+f]=c;return out}
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(zip(project()));a.download='XcodeStudio-CloudBuild.zip';document.body.append(a);a.click();a.remove();log('Exported XcodeStudio-CloudBuild.zip (see README.md inside)','ok')};
+
+/* wiring */
+$('run').onclick=build;$('stopall').onclick=stopEverything;$('homeb').onclick=()=>{resumeSystems();stop()};$('stop').onclick=$('hb').onclick=stop;
+$('tpl').onchange=e=>{resumeSystems();load(e.target.value)};
+$('reset').onclick=()=>ask('Reset this project to its starting code?',null,()=>{resumeSystems();db.sets[db.cur]=fresh(db.cur);load(db.cur)});
+$('dev').onchange=e=>{db.dev=e.target.value;fit();save()};
+$('clr').onclick=()=>$('out').innerHTML='';
+$('tog').onclick=()=>{const m=$('console').classList.toggle('min');$('tog').textContent='Debug Console '+(m?'▸':'▾')};
+onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&(e.key=='r'||e.key=='.')){e.preventDefault();e.key=='r'?build():stop()}};
+menu();$('dev').value=db.dev;
+ui();compile(true);status('Build Succeeded');iosBackground.start();clock();setInterval(()=>{if(!allStopped)clock()},10000);
+if(window.ResizeObserver)new ResizeObserver(fit).observe($('sim'));fit();
+</script></body></html>
